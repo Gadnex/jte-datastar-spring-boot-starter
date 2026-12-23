@@ -79,11 +79,13 @@ SSE events need to be emitted from a separate thread, therefore we:
 After we know that we are done emitting events to the SSE emitter,
 we should complete the emitter to close the HTTP connection from the server side. 
 
-In scenarios where we plan to send multiple events to the SSE emitter over time,
-we usually keep the emitter in a data structure like a Set.
+In scenarios where we plan to send many events to multiple SSE emitters,
+we keep the emitter in a data structure like a Set. We recommend using a
+concurrent Set such as `ConcurrentHashMap.newKeySet()` to ensure you do not get a
+ConcurrentModificationException in a high traffic environment.
 
 ```java
-    private static final Set<SseEmitter> connections = new HashSet<>();
+    private static final Set<SseEmitter> connections = ConcurrentHashMap.newKeySet();
 
     @GetMapping(value = "connect", headers = "Datastar-Request")
     public SseEmitter connect() {
